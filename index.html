@@ -1,461 +1,416 @@
-
+```html
 <!DOCTYPE html>
-<html lang="ur" dir="ltr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dukandar Directory & Smart Search</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
-  <style>
-    :root {
-      --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --bg: #f8fafc;
-      --card-bg: #ffffff;
-      --text: #0f172a;
-      --text-light: #64748b;
-      --border: #e2e8f0;
-      --accent-blue: #0284c7;
-      --accent-green: #16a34a;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-    }
-
-    body {
-      background: #f1f5f9;
-      color: var(--text);
-      padding: 16px;
-      display: flex;
-      justify-content: center;
-    }
-
-    .app-container {
-      width: 100%;
-      max-width: 650px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .header-card {
-      background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
-      color: white;
-      padding: 24px 20px;
-      border-radius: 20px;
-      text-align: center;
-      box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.4);
-    }
-
-    .header-card h1 {
-      font-size: 22px;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-
-    .header-card p {
-      font-size: 13px;
-      opacity: 0.9;
-    }
-
-    .card {
-      background: var(--card-bg);
-      border-radius: 18px;
-      padding: 20px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-      border: 1px solid var(--border);
-    }
-
-    .section-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: #1e293b;
-    }
-
-    .form-group {
-      margin-bottom: 14px;
-    }
-
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #334155;
-    }
-
-    input, textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 14px;
-      outline: none;
-      background: #f8fafc;
-      transition: all 0.2s;
-    }
-
-    input:focus, textarea:focus {
-      border-color: var(--primary);
-      background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
-    }
-
-    .btn-save {
-      width: 100%;
-      background: var(--primary);
-      color: white;
-      border: none;
-      padding: 14px;
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: background 0.2s;
-    }
-
-    .btn-save:hover {
-      background: var(--primary-hover);
-    }
-
-    /* Smart Search Input */
-    .search-wrapper {
-      position: relative;
-      margin-bottom: 16px;
-    }
-
-    .search-wrapper i {
-      position: absolute;
-      left: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #94a3b8;
-      font-size: 16px;
-    }
-
-    .search-input {
-      padding-left: 44px !important;
-      font-size: 15px !important;
-      border: 2px solid var(--primary) !important;
-      background: #ffffff !important;
-    }
-
-    /* Shop Cards Grid */
-    .results-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .shop-card {
-      background: #ffffff;
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      position: relative;
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-
-    .shop-card:hover {
-      box-shadow: 0 6px 16px rgba(0,0,0,0.06);
-    }
-
-    .shop-card.related-card {
-      border-color: #38bdf8;
-      background: #f0f9ff;
-    }
-
-    .card-header-flex {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 10px;
-    }
-
-    .shop-title {
-      font-size: 17px;
-      font-weight: 800;
-      color: #0f172a;
-    }
-
-    .badge-related {
-      font-size: 11px;
-      font-weight: 700;
-      background: #e0f2fe;
-      color: #0369a1;
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid #bae6fd;
-    }
-
-    .info-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13.5px;
-      color: #475569;
-      margin-bottom: 6px;
-    }
-
-    .info-row i {
-      width: 18px;
-      color: var(--primary);
-      text-align: center;
-    }
-
-    .delete-btn {
-      background: #fee2e2;
-      color: #dc2626;
-      border: none;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .delete-btn:hover {
-      background: #fca5a5;
-    }
-
-    .section-divider {
-      font-size: 13px;
-      font-weight: 800;
-      color: #64748b;
-      margin-top: 10px;
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .empty-msg {
-      text-align: center;
-      padding: 30px 10px;
-      color: #94a3b8;
-      font-size: 14px;
-    }
-  </style>
+  <title>Kabab ul Waqar — Order Online</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <header id="app-header"></header>
 
-  <div class="app-container">
-    
-    <!-- Top Banner -->
-    <div class="header-card">
-      <h1><i class="fa-solid fa-store"></i> Dukandar Directory</h1>
-      <p>Aapka Saara Dukandar Data Safe & Smart Search Ke Sath</p>
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <h2>Kabab ul Waqar</h2>
+        <p>Table par baithe seedha apna order lagayein—koi waiter ka intezar nahi, koi item bhoolne ka masla nahi. Real-time Firebase se seedha kitchen aur admin tak!</p>
+        <div class="hero-badges">
+          <span class="badge badge-amber">Live Kitchen Sync</span>
+          <span class="badge badge-amber">Direct Table Ordering</span>
+          <span class="badge badge-amber">Play &amp; Win Rewards</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="game.html" class="btn btn-gold">Play Game</a>
+        <a href="order.html" class="btn btn-primary">Your Orders</a>
+      </div>
+    </section>
+
+    <!-- Menu Section -->
+    <div class="section-header">
+      <h3>Taaza Menu</h3>
+      <span class="live-pill"><span class="live-dot"></span> Live from Admin</span>
     </div>
 
-    <!-- Form Section -->
-    <div class="card">
-      <div class="section-title">
-        <i class="fa-solid fa-user-plus" style="color: var(--primary);"></i>
-        Naya Dukandar Add Karein
+    <div class="pills" id="category-pills">
+      <button class="pill active" data-cat="All">All</button>
+      <button class="pill" data-cat="Kabab">Kabab</button>
+      <button class="pill" data-cat="Sides">Sides</button>
+      <button class="pill" data-cat="Drinks">Drinks</button>
+    </div>
+
+    <div class="menu-grid" id="menu-grid">
+      <div class="empty-state" style="grid-column:1/-1;">
+        <div class="emoji">🔥</div>
+        <p>Menu load ho raha hai...</p>
       </div>
-      <form id="shopForm">
-        <div class="form-group">
-          <label><i class="fa-solid fa-shop"></i> Dukandar / Dukan Ka Naam *</label>
-          <input type="text" id="shopName" placeholder="e.g. Aslam General Store" required>
-        </div>
+    </div>
 
-        <div class="form-group">
-          <label><i class="fa-solid fa-location-dot"></i> Area / Shehar (Kaha rahta hai) *</label>
-          <input type="text" id="area" placeholder="e.g. Saddar, Rawalpindi" required>
-        </div>
+    <!-- Custom Order Builder -->
+    <div class="section-header" style="margin-top:28px;">
+      <h3>Apna Order Khud Banayein</h3>
+      <span>Custom Notes &amp; Order</span>
+    </div>
 
-        <div class="form-group">
-          <label><i class="fa-solid fa-route"></i> Road / Chowk / Main Location *</label>
-          <input type="text" id="road" placeholder="e.g. Bank Road, Near Cheezious" required>
+    <section class="card">
+      <p class="text-muted mb-2" style="font-size:0.86rem;">
+        Agar aap apni marzi se likhna chahte hain (maslan: <em>"4 kabab extra spicy, 2 raita, 1 Pepsi, bina pyaaz"</em>), to yahan likh kar direct Admin ko bhejein.
+      </p>
+      <form id="custom-order-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="cust-name">Apna Name *</label>
+            <input id="cust-name" type="text" placeholder="e.g. Ali Khan" required>
+          </div>
+          <div class="form-group">
+            <label for="cust-table">Table ka Name / Number *</label>
+            <input id="cust-table" type="text" placeholder="e.g. Table 4 / Family Cabin" required>
+          </div>
         </div>
-
         <div class="form-group">
-          <label><i class="fa-solid fa-people-arrows"></i> Nazdeeki Doosre Dukandar (Paas konse hain)</label>
-          <input type="text" id="nearby" placeholder="e.g. Javed Medical Store ke paas">
+          <label for="cust-note">Apni marzi ka saman likhein *</label>
+          <textarea id="cust-note" rows="3" placeholder="e.g. 2 Pao Kabab, 3 50-wala kabab, 2 Raita, 1 Pepsi (thandi)" required></textarea>
         </div>
-
-        <div class="form-group">
-          <label><i class="fa-solid fa-phone"></i> Mobile No / Notes (Optional)</label>
-          <input type="text" id="notes" placeholder="e.g. 0300-1234567 ya Udhar Detail">
-        </div>
-
-        <button type="submit" class="btn-save">
-          <i class="fa-solid fa-floppy-disk"></i> Save Dukandar Data
-        </button>
+        <button type="submit" class="btn btn-primary btn-block">Custom Order Admin ko Bhejein</button>
       </form>
-    </div>
+    </section>
 
-    <!-- Search & View Section -->
-    <div class="card">
-      <div class="section-title">
-        <i class="fa-solid fa-magnifying-glass" style="color: var(--primary);"></i>
-        Smart Search Directory
+    <!-- Play Game Banner -->
+    <section class="card" style="background:linear-gradient(135deg,#fff7ed,#ffedd5);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+      <div>
+        <h3 style="font-size:1.05rem;font-weight:800;color:#7c2d12;">Order ka intezar hai? Bore na hon!</h3>
+        <p style="font-size:0.85rem;color:#9a3412;">Kabab Game khelein, leaderboard par aayein aur free rewards jeetein.</p>
       </div>
+      <a href="game.html" class="btn btn-dark">Play Game Now</a>
+    </section>
+  </main>
 
-      <div class="search-wrapper">
-        <i class="fa-solid fa-search"></i>
-        <input type="text" id="searchInput" class="search-input" placeholder="Naam, Road, Area ya Paas waali dukan se search karein...">
-      </div>
-
-      <div id="resultsContainer" class="results-list"></div>
+  <!-- Floating Cart Strip -->
+  <div class="cart-bar" id="cart-bar">
+    <div>
+      <div id="cart-summary" style="font-weight:800;font-size:0.92rem;">0 items</div>
+      <div id="cart-total" style="font-size:0.78rem;color:#fdba74;">Rs. 0</div>
     </div>
-
+    <button class="btn btn-primary btn-sm" id="open-checkout-btn">Order Confirm Karein</button>
   </div>
 
+  <!-- Item Detail Modal -->
+  <div class="modal-backdrop" id="item-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-item-name">Item Details</h3>
+        <button class="close-btn" id="close-item-modal">&times;</button>
+      </div>
+      <div id="modal-item-image" style="height:170px;border-radius:14px;background:linear-gradient(135deg,#fff7ed,#ffedd5);display:flex;align-items:center;justify-content:center;font-size:4.5rem;overflow:hidden;margin-bottom:12px;"></div>
+      <p id="modal-item-desc" class="text-muted" style="font-size:0.9rem;margin-bottom:10px;"></p>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <span class="price-tag" id="modal-item-price" style="font-size:1.3rem;"></span>
+        <div class="qty-row">
+          <button class="qty-btn" id="qty-minus">−</button>
+          <span id="qty-val" style="font-weight:800;min-width:24px;text-align:center;">1</span>
+          <button class="qty-btn" id="qty-plus">+</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button class="btn btn-outline" id="add-to-cart-btn">Cart mein Dalen</button>
+        <button class="btn btn-primary" id="order-now-btn">Order Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout / Order Now Modal -->
+  <div class="modal-backdrop" id="checkout-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Order Confirm Karein</h3>
+        <button class="close-btn" id="close-checkout-modal">&times;</button>
+      </div>
+      <ul class="order-items-list" id="checkout-items-list"></ul>
+      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:1.05rem;margin-bottom:12px;">
+        <span>Total Bill:</span>
+        <span id="checkout-total" style="color:var(--primary-dark);">Rs. 0</span>
+      </div>
+      <form id="checkout-form">
+        <div class="form-group">
+          <label for="order-name">Apna Name *</label>
+          <input id="order-name" type="text" placeholder="e.g. Bilal Ahmed" required>
+        </div>
+        <div class="form-group">
+          <label for="order-table">Table ka Name / Number *</label>
+          <input id="order-table" type="text" placeholder="e.g. Table 2" required>
+        </div>
+        <div class="form-group">
+          <label for="order-note">Extra Note (Optional)</label>
+          <input id="order-note" type="text" placeholder="e.g. Extra chutney, kam mirch">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-2">Order Admin ko Bhejein</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="app-nav"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
   <script>
-    const STORAGE_KEY = 'dukandar_directory_v2';
-    let shops = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    renderTopbar("Order Direct from Your Table");
+    renderBottomNav("home");
+    seedDefaultMenuIfEmpty();
 
-    const shopForm = document.getElementById('shopForm');
-    const searchInput = document.getElementById('searchInput');
-    const resultsContainer = document.getElementById('resultsContainer');
+    let allMenuItems = [];
+    let selectedCategory = "All";
+    let activeItem = null;
+    let activeQty = 1;
+    let checkoutMode = "cart"; // "cart" or "single"
 
-    // Add New Dukandar
-    shopForm.addEventListener('submit', function(e) {
-      e.preventDefault();
+    // Pre-fill registered user info
+    function prefillIdentity() {
+      const user = getCurrentUser();
+      const savedTable = localStorage.getItem(TABLE_KEY) || "";
+      if (user) {
+        document.getElementById("cust-name").value = user.name;
+        document.getElementById("order-name").value = user.name;
+      }
+      if (savedTable) {
+        document.getElementById("cust-table").value = savedTable;
+        document.getElementById("order-table").value = savedTable;
+      }
+    }
+    prefillIdentity();
+    window.onUserRegistered = () => prefillIdentity();
 
-      const newShop = {
-        id: Date.now(),
-        name: document.getElementById('shopName').value.trim(),
-        area: document.getElementById('area').value.trim(),
-        road: document.getElementById('road').value.trim(),
-        nearby: document.getElementById('nearby').value.trim(),
-        notes: document.getElementById('notes').value.trim()
-      };
-
-      shops.unshift(newShop);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(shops));
-
-      shopForm.reset();
-      alert('✅ Dukandar Ka Data Kamyabi Se Save Ho Gaya!');
-      displayShops();
+    // Real-time Menu Listener
+    db.ref("menu").on("value", snapshot => {
+      const data = snapshot.val() || {};
+      allMenuItems = Object.entries(data)
+        .map(([id, item]) => ({ id, ...item }))
+        .filter(item => item.available !== false);
+      renderMenu();
     });
 
-    // Display / Search Function
-    function displayShops() {
-      const query = searchInput.value.toLowerCase().trim();
-      resultsContainer.innerHTML = '';
+    function renderMenu() {
+      const grid = document.getElementById("menu-grid");
+      const list = selectedCategory === "All"
+        ? allMenuItems
+        : allMenuItems.filter(i => (i.category || "Kabab") === selectedCategory);
 
-      if (shops.length === 0) {
-        resultsContainer.innerHTML = '<div class="empty-msg"><i class="fa-solid fa-folder-open" style="font-size:32px; margin-bottom:8px;"></i><br>Abhi tak koi dukandar save nahi hai. Upar se add karein!</div>';
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="emoji">🍽️</div><p>Is category mein abhi koi item nahi hai.</p></div>`;
         return;
       }
 
-      // If Search Bar is empty -> Show All
-      if (!query) {
-        shops.forEach(shop => {
-          resultsContainer.appendChild(createShopCard(shop));
-        });
-        return;
-      }
-
-      // Filter Direct Matches
-      const exactMatches = shops.filter(shop => 
-        shop.name.toLowerCase().includes(query) ||
-        shop.area.toLowerCase().includes(query) ||
-        shop.road.toLowerCase().includes(query) ||
-        shop.nearby.toLowerCase().includes(query)
-      );
-
-      if (exactMatches.length === 0) {
-        resultsContainer.innerHTML = '<div class="empty-msg"><i class="fa-solid fa-triangle-exclamation" style="font-size:30px; color:#f59e0b; margin-bottom:8px;"></i><br>Is naam, area ya road se koi dukandar nahi mila.</div>';
-        return;
-      }
-
-      // Collect matched areas & roads
-      const matchedAreas = exactMatches.map(s => s.area.toLowerCase());
-      const matchedRoads = exactMatches.map(s => s.road.toLowerCase());
-
-      // Find related shops on same road/area
-      const relatedMatches = shops.filter(shop => {
-        const isExact = exactMatches.some(e => e.id === shop.id);
-        if (isExact) return false;
-
-        const sameArea = matchedAreas.includes(shop.area.toLowerCase());
-        const sameRoad = matchedRoads.includes(shop.road.toLowerCase());
-        return sameArea || sameRoad;
-      });
-
-      // Show Direct Matches
-      const directHeader = document.createElement('div');
-      directHeader.className = 'section-divider';
-      directHeader.innerText = `Matched Dukandar (${exactMatches.length})`;
-      resultsContainer.appendChild(directHeader);
-
-      exactMatches.forEach(shop => {
-        resultsContainer.appendChild(createShopCard(shop, false));
-      });
-
-      // Show Related Matches
-      if (relatedMatches.length > 0) {
-        const relatedHeader = document.createElement('div');
-        relatedHeader.className = 'section-divider';
-        relatedHeader.style.marginTop = '16px';
-        relatedHeader.innerText = `Isi Road / Area Ke Aur Dukandar (${relatedMatches.length})`;
-        resultsContainer.appendChild(relatedHeader);
-
-        relatedMatches.forEach(shop => {
-          resultsContainer.appendChild(createShopCard(shop, true));
-        });
-      }
+      grid.innerHTML = list.map(item => `
+        <article class="menu-card" onclick="openItemModal('${escapeHtml(item.id)}')">
+          <div class="menu-thumb">
+            ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" onerror="this.remove();">` : `<span>${escapeHtml(item.emoji || "🍢")}</span>`}
+            <span class="menu-cat-tag">${escapeHtml(item.category || "Special")}</span>
+          </div>
+          <div class="menu-body">
+            <div>
+              <div class="menu-title">${escapeHtml(item.name)}</div>
+              <div class="menu-desc">${escapeHtml(item.desc || "")}</div>
+            </div>
+            <div class="menu-footer">
+              <span class="price-tag">${formatPrice(item.price)}</span>
+              <span class="btn btn-primary btn-sm" style="padding:5px 10px;">Order</span>
+            </div>
+          </div>
+        </article>
+      `).join("");
     }
 
-    // Card Builder
-    function createShopCard(shop, isRelated = false) {
-      const card = document.createElement('div');
-      card.className = `shop-card ${isRelated ? 'related-card' : ''}`;
+    document.getElementById("category-pills").addEventListener("click", e => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      document.querySelectorAll("#category-pills .pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      selectedCategory = btn.dataset.cat;
+      renderMenu();
+    });
 
-      card.innerHTML = `
-        <div class="card-header-flex">
-          <div class="shop-title">${escapeHtml(shop.name)}</div>
-          ${isRelated ? '<span class="badge-related"><i class="fa-solid fa-link"></i> Same Area/Road</span>' : ''}
-          <button class="delete-btn" onclick="deleteShop(${shop.id})"><i class="fa-solid fa-trash"></i> Delete</button>
-        </div>
-
-        <div class="info-row"><i class="fa-solid fa-location-dot"></i> <strong>Area:</strong> ${escapeHtml(shop.area)}</div>
-        <div class="info-row"><i class="fa-solid fa-route"></i> <strong>Road:</strong> ${escapeHtml(shop.road)}</div>
-        ${shop.nearby ? `<div class="info-row"><i class="fa-solid fa-people-arrows"></i> <strong>Paas Dukan:</strong> ${escapeHtml(shop.nearby)}</div>` : ''}
-        ${shop.notes ? `<div class="info-row"><i class="fa-solid fa-note-sticky"></i> <strong>Detail/Phone:</strong> ${escapeHtml(shop.notes)}</div>` : ''}
-      `;
-
-      return card;
-    }
-
-    // Delete Dukandar
-    window.deleteShop = function(id) {
-      if (confirm('Kya aap is dukandar ka data delete karna chahte hain?')) {
-        shops = shops.filter(s => s.id !== id);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(shops));
-        displayShops();
-      }
+    window.openItemModal = function(id) {
+      const item = allMenuItems.find(i => i.id === id);
+      if (!item) return;
+      activeItem = item;
+      activeQty = 1;
+      document.getElementById("modal-item-name").textContent = item.name;
+      document.getElementById("modal-item-desc").textContent = item.desc || "Garama garam fresh prepared item.";
+      document.getElementById("modal-item-price").textContent = formatPrice(item.price);
+      document.getElementById("qty-val").textContent = activeQty;
+      const imgBox = document.getElementById("modal-item-image");
+      imgBox.innerHTML = item.image
+        ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" style="width:100%;height:100%;object-fit:cover;">`
+        : `<span>${escapeHtml(item.emoji || "🍢")}</span>`;
+      document.getElementById("item-modal").classList.add("show");
     };
 
-    function escapeHtml(str) {
-      if (!str) return '';
-      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    document.getElementById("close-item-modal").addEventListener("click", () => {
+      document.getElementById("item-modal").classList.remove("show");
+    });
+
+    document.getElementById("qty-minus").addEventListener("click", () => {
+      if (activeQty > 1) {
+        activeQty--;
+        document.getElementById("qty-val").textContent = activeQty;
+      }
+    });
+
+    document.getElementById("qty-plus").addEventListener("click", () => {
+      activeQty++;
+      document.getElementById("qty-val").textContent = activeQty;
+    });
+
+    document.getElementById("add-to-cart-btn").addEventListener("click", () => {
+      if (!activeItem) return;
+      const cart = getCart();
+      const idx = cart.findIndex(c => c.id === activeItem.id);
+      if (idx >= 0) {
+        cart[idx].qty += activeQty;
+      } else {
+        cart.push({ id: activeItem.id, name: activeItem.name, price: Number(activeItem.price), qty: activeQty });
+      }
+      saveCart(cart);
+      updateCartBar();
+      document.getElementById("item-modal").classList.remove("show");
+      showToast(activeItem.name + " cart mein add ho gaya!");
+    });
+
+    document.getElementById("order-now-btn").addEventListener("click", () => {
+      if (!activeItem) return;
+      checkoutMode = "single";
+      document.getElementById("item-modal").classList.remove("show");
+      openCheckoutModal([{ id: activeItem.id, name: activeItem.name, price: Number(activeItem.price), qty: activeQty }]);
+    });
+
+    function updateCartBar() {
+      const cart = getCart();
+      const bar = document.getElementById("cart-bar");
+      if (!cart.length) {
+        bar.classList.remove("show");
+        return;
+      }
+      const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+      const totalPrice = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      document.getElementById("cart-summary").textContent = totalQty + (totalQty === 1 ? " item" : " items");
+      document.getElementById("cart-total").textContent = formatPrice(totalPrice);
+      bar.classList.add("show");
+    }
+    updateCartBar();
+
+    document.getElementById("open-checkout-btn").addEventListener("click", () => {
+      checkoutMode = "cart";
+      openCheckoutModal(getCart());
+    });
+
+    let currentCheckoutItems = [];
+    function openCheckoutModal(items) {
+      currentCheckoutItems = items;
+      const list = document.getElementById("checkout-items-list");
+      let total = 0;
+      list.innerHTML = items.map(i => {
+        const sub = i.price * i.qty;
+        total += sub;
+        return `<li><span>${escapeHtml(i.name)} × ${i.qty}</span><strong>${formatPrice(sub)}</strong></li>`;
+      }).join("");
+      document.getElementById("checkout-total").textContent = formatPrice(total);
+      prefillIdentity();
+      document.getElementById("checkout-modal").classList.add("show");
     }
 
-    // Realtime Search Listener
-    searchInput.addEventListener('input', displayShops);
+    document.getElementById("close-checkout-modal").addEventListener("click", () => {
+      document.getElementById("checkout-modal").classList.remove("show");
+    });
 
-    // Initial Load
-    displayShops();
+    document.getElementById("checkout-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const userName = document.getElementById("order-name").value.trim();
+      const tableName = document.getElementById("order-table").value.trim();
+      const note = document.getElementById("order-note").value.trim();
+      if (!userName || !tableName) {
+        showToast("Apna Name aur Table Name lazmi likhein!");
+        return;
+      }
+
+      const total = currentCheckoutItems.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const user = getCurrentUser();
+      const orderRef = db.ref("orders").push();
+      const orderData = {
+        orderId: orderRef.key,
+        userId: user ? user.userId : "guest",
+        userName,
+        tableName,
+        items: currentCheckoutItems,
+        note,
+        total,
+        type: "menu",
+        status: "pending",
+        billRequested: false,
+        timestamp: Date.now()
+      };
+
+      try {
+        await orderRef.set(orderData);
+        localStorage.setItem(TABLE_KEY, tableName);
+        addMyOrderId(orderRef.key);
+        if (user) {
+          const newPts = (user.points || 0) + 10;
+          user.points = newPts;
+          saveCurrentUser(user);
+          db.ref("users/" + user.userId + "/points").set(newPts).catch(() => {});
+        }
+        if (checkoutMode === "cart") {
+          saveCart([]);
+          updateCartBar();
+        }
+        document.getElementById("checkout-modal").classList.remove("show");
+        showToast("Order Admin ko bhej diya gaya!");
+        setTimeout(() => { window.location.href = "order.html"; }, 900);
+      } catch (err) {
+        showToast("Firebase error: check connection / rules");
+      }
+    });
+
+    // Custom Order Form
+    document.getElementById("custom-order-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const userName = document.getElementById("cust-name").value.trim();
+      const tableName = document.getElementById("cust-table").value.trim();
+      const customText = document.getElementById("cust-note").value.trim();
+      if (!userName || !tableName || !customText) {
+        showToast("Name, Table Name aur order details lazmi likhein!");
+        return;
+      }
+      const user = getCurrentUser();
+      const orderRef = db.ref("orders").push();
+      const orderData = {
+        orderId: orderRef.key,
+        userId: user ? user.userId : "guest",
+        userName,
+        tableName,
+        items: [{ name: "Custom Order: " + customText, qty: 1, price: 0 }],
+        note: customText,
+        total: 0,
+        type: "custom",
+        status: "pending",
+        billRequested: false,
+        timestamp: Date.now()
+      };
+
+      try {
+        await orderRef.set(orderData);
+        localStorage.setItem(TABLE_KEY, tableName);
+        addMyOrderId(orderRef.key);
+        document.getElementById("cust-note").value = "";
+        showToast("Custom order Admin ko mil gaya!");
+        setTimeout(() => { window.location.href = "order.html"; }, 900);
+      } catch (err) {
+        showToast("Order send nahi hua, Firebase rules check karein.");
+      }
+    });
   </script>
 </body>
 </html>
+```

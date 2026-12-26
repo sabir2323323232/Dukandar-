@@ -1,416 +1,270 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kabab ul Waqar — Order Online</title>
-  <link rel="stylesheet" href="styles.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kabab ul Waqar - Home</title>
+    <style>
+        :root { --primary: #d35400; --dark: #1a1a1a; --light: #f8f9fa; --accent: #f39c12; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: var(--light); padding-bottom: 80px; }
+        header { background: var(--dark); color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .logo { display: flex; align-items: center; gap: 8px; font-size: 1.2rem; font-weight: bold; color: var(--accent); }
+        .reg-btn { background: var(--primary); color: white; border: none; padding: 8px 14px; border-radius: 20px; font-weight: bold; cursor: pointer; }
+        .container { padding: 15px; max-width: 600px; margin: auto; }
+        .card { background: white; border-radius: 12px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .item-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.1); cursor: pointer; transition: 0.2s; }
+        .item-card:active { transform: scale(0.97); }
+        .item-card img { width: 100%; height: 110px; object-fit: cover; background: #eee; }
+        .item-info { padding: 10px; text-align: center; }
+        .item-price { color: var(--primary); font-weight: bold; margin-top: 4px; }
+        .btn { width: 100%; background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-bill { background: #27ae60; }
+        .btn-secondary { background: var(--dark); }
+        input, textarea { width: 100%; padding: 10px; margin-top: 8px; border: 1px solid #ccc; border-radius: 8px; }
+        /* Bottom Nav */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--dark); display: flex; justify-content: space-around; padding: 10px 0; border-top: 2px solid var(--accent); z-index: 100; }
+        .bottom-nav a { color: white; text-decoration: none; font-size: 0.85rem; text-align: center; display: flex; flex-direction: column; gap: 3px; }
+        .bottom-nav a.active { color: var(--accent); font-weight: bold; }
+        /* Modal */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 200; padding: 15px; }
+        .modal-content { background: white; padding: 20px; border-radius: 12px; width: 100%; max-width: 400px; max-height: 90vh; overflow-y: auto; }
+        .close { float: right; font-size: 1.5rem; cursor: pointer; }
+    </style>
 </head>
 <body>
-  <header id="app-header"></header>
 
-  <main class="container">
-    <!-- Hero -->
-    <section class="hero">
-      <div>
-        <h2>Kabab ul Waqar</h2>
-        <p>Table par baithe seedha apna order lagayein—koi waiter ka intezar nahi, koi item bhoolne ka masla nahi. Real-time Firebase se seedha kitchen aur admin tak!</p>
-        <div class="hero-badges">
-          <span class="badge badge-amber">Live Kitchen Sync</span>
-          <span class="badge badge-amber">Direct Table Ordering</span>
-          <span class="badge badge-amber">Play &amp; Win Rewards</span>
-        </div>
-      </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <a href="game.html" class="btn btn-gold">Play Game</a>
-        <a href="order.html" class="btn btn-primary">Your Orders</a>
-      </div>
-    </section>
+<header>
+    <div class="logo">🍢 Kabab ul Waqar</div>
+    <button id="topRegBtn" class="reg-btn" onclick="openModal('regModal')">Register</button>
+</header>
+
+<div class="container">
+    <!-- Active Order / Bill Mangwao Dashboard -->
+    <div id="activeOrderBox" class="card" style="display:none; border-left: 5px solid #27ae60;">
+        <h3>✅ Aap ka Order Chal Raha Hai</h3>
+        <p id="activeOrderText" style="margin: 8px 0; font-size: 0.9rem;"></p>
+        <button class="btn btn-bill" onclick="requestBill()">🧾 Bill Mangwao</button>
+    </div>
 
     <!-- Menu Section -->
-    <div class="section-header">
-      <h3>Taaza Menu</h3>
-      <span class="live-pill"><span class="live-dot"></span> Live from Admin</span>
-    </div>
-
-    <div class="pills" id="category-pills">
-      <button class="pill active" data-cat="All">All</button>
-      <button class="pill" data-cat="Kabab">Kabab</button>
-      <button class="pill" data-cat="Sides">Sides</button>
-      <button class="pill" data-cat="Drinks">Drinks</button>
-    </div>
-
-    <div class="menu-grid" id="menu-grid">
-      <div class="empty-state" style="grid-column:1/-1;">
-        <div class="emoji">🔥</div>
+    <h3 style="margin-bottom: 10px;">🔥 Taza Menu</h3>
+    <div id="menuContainer" class="menu-grid">
         <p>Menu load ho raha hai...</p>
-      </div>
     </div>
 
-    <!-- Custom Order Builder -->
-    <div class="section-header" style="margin-top:28px;">
-      <h3>Apna Order Khud Banayein</h3>
-      <span>Custom Notes &amp; Order</span>
+    <!-- Custom Order Section -->
+    <div class="card" style="margin-top: 20px;">
+        <h3>✍️ Apna Khud Ka Order Banayein</h3>
+        <p style="font-size: 0.85rem; color: #666;">Misal: 4 kabab, 2 raita, 1 Pepsi lao</p>
+        <input type="text" id="custName" placeholder="Aap ka Naam (Lazmi)">
+        <input type="text" id="custTable" placeholder="Table ka Naam / Number (Lazmi)">
+        <textarea id="custItems" rows="3" placeholder="Kia mangwana hai yahan likhein..."></textarea>
+        <input type="number" id="custEstimate" placeholder="Andazan Bill (Optional - PKR)">
+        <button class="btn" onclick="placeCustomOrder()">Order Bhejein</button>
     </div>
+</div>
 
-    <section class="card">
-      <p class="text-muted mb-2" style="font-size:0.86rem;">
-        Agar aap apni marzi se likhna chahte hain (maslan: <em>"4 kabab extra spicy, 2 raita, 1 Pepsi, bina pyaaz"</em>), to yahan likh kar direct Admin ko bhejein.
-      </p>
-      <form id="custom-order-form">
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="cust-name">Apna Name *</label>
-            <input id="cust-name" type="text" placeholder="e.g. Ali Khan" required>
-          </div>
-          <div class="form-group">
-            <label for="cust-table">Table ka Name / Number *</label>
-            <input id="cust-table" type="text" placeholder="e.g. Table 4 / Family Cabin" required>
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="cust-note">Apni marzi ka saman likhein *</label>
-          <textarea id="cust-note" rows="3" placeholder="e.g. 2 Pao Kabab, 3 50-wala kabab, 2 Raita, 1 Pepsi (thandi)" required></textarea>
-        </div>
-        <button type="submit" class="btn btn-primary btn-block">Custom Order Admin ko Bhejein</button>
-      </form>
-    </section>
-
-    <!-- Play Game Banner -->
-    <section class="card" style="background:linear-gradient(135deg,#fff7ed,#ffedd5);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
-      <div>
-        <h3 style="font-size:1.05rem;font-weight:800;color:#7c2d12;">Order ka intezar hai? Bore na hon!</h3>
-        <p style="font-size:0.85rem;color:#9a3412;">Kabab Game khelein, leaderboard par aayein aur free rewards jeetein.</p>
-      </div>
-      <a href="game.html" class="btn btn-dark">Play Game Now</a>
-    </section>
-  </main>
-
-  <!-- Floating Cart Strip -->
-  <div class="cart-bar" id="cart-bar">
-    <div>
-      <div id="cart-summary" style="font-weight:800;font-size:0.92rem;">0 items</div>
-      <div id="cart-total" style="font-size:0.78rem;color:#fdba74;">Rs. 0</div>
+<!-- Item Detail & Order Modal -->
+<div id="itemModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('itemModal')">&times;</span>
+        <img id="mImg" src="" style="width:100%; height:180px; object-fit:cover; border-radius:8px;">
+        <h2 id="mTitle" style="margin-top:10px;"></h2>
+        <p id="mPrice" style="color:var(--primary); font-weight:bold; font-size:1.2rem;"></p>
+        <p id="mDesc" style="margin:8px 0; color:#555;"></p>
+        <hr style="margin:10px 0;">
+        <input type="number" id="mQty" value="1" min="1" placeholder="Quantity">
+        <input type="text" id="mCustName" placeholder="Aap ka Naam (Lazmi)">
+        <input type="text" id="mTableName" placeholder="Table Name / Number (Lazmi)">
+        <button class="btn" onclick="placeItemOrder()">Order Now</button>
     </div>
-    <button class="btn btn-primary btn-sm" id="open-checkout-btn">Order Confirm Karein</button>
-  </div>
+</div>
 
-  <!-- Item Detail Modal -->
-  <div class="modal-backdrop" id="item-modal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="modal-item-name">Item Details</h3>
-        <button class="close-btn" id="close-item-modal">&times;</button>
-      </div>
-      <div id="modal-item-image" style="height:170px;border-radius:14px;background:linear-gradient(135deg,#fff7ed,#ffedd5);display:flex;align-items:center;justify-content:center;font-size:4.5rem;overflow:hidden;margin-bottom:12px;"></div>
-      <p id="modal-item-desc" class="text-muted" style="font-size:0.9rem;margin-bottom:10px;"></p>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-        <span class="price-tag" id="modal-item-price" style="font-size:1.3rem;"></span>
-        <div class="qty-row">
-          <button class="qty-btn" id="qty-minus">−</button>
-          <span id="qty-val" style="font-weight:800;min-width:24px;text-align:center;">1</span>
-          <button class="qty-btn" id="qty-plus">+</button>
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <button class="btn btn-outline" id="add-to-cart-btn">Cart mein Dalen</button>
-        <button class="btn btn-primary" id="order-now-btn">Order Now</button>
-      </div>
+<!-- Register Modal -->
+<div id="regModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('regModal')">&times;</span>
+        <h2>👤 Register Account</h2>
+        <input type="text" id="rName" placeholder="Full Name">
+        <input type="tel" id="rPhone" placeholder="Phone Number">
+        <input type="email" id="rEmail" placeholder="Email Address">
+        <input type="text" id="rCity" placeholder="City">
+        <button class="btn" onclick="registerUser()">Register Karein</button>
     </div>
-  </div>
+</div>
 
-  <!-- Checkout / Order Now Modal -->
-  <div class="modal-backdrop" id="checkout-modal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Order Confirm Karein</h3>
-        <button class="close-btn" id="close-checkout-modal">&times;</button>
-      </div>
-      <ul class="order-items-list" id="checkout-items-list"></ul>
-      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:1.05rem;margin-bottom:12px;">
-        <span>Total Bill:</span>
-        <span id="checkout-total" style="color:var(--primary-dark);">Rs. 0</span>
-      </div>
-      <form id="checkout-form">
-        <div class="form-group">
-          <label for="order-name">Apna Name *</label>
-          <input id="order-name" type="text" placeholder="e.g. Bilal Ahmed" required>
-        </div>
-        <div class="form-group">
-          <label for="order-table">Table ka Name / Number *</label>
-          <input id="order-table" type="text" placeholder="e.g. Table 2" required>
-        </div>
-        <div class="form-group">
-          <label for="order-note">Extra Note (Optional)</label>
-          <input id="order-note" type="text" placeholder="e.g. Extra chutney, kam mirch">
-        </div>
-        <button type="submit" class="btn btn-primary btn-block mt-2">Order Admin ko Bhejein</button>
-      </form>
-    </div>
-  </div>
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+    <a href="index.html" class="active"><span>🏠</span>Home</a>
+    <a href="order.html"><span>🛍️</span>Your Order</a>
+    <a href="game.html"><span>🎮</span>Game</a>
+    <a href="javascript:void(0)" onclick="showProfile()"><span>🏆</span>Reward/Profile</a>
+</div>
 
-  <div id="app-nav"></div>
-
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="firebase-config.js"></script>
-  <script>
-    renderTopbar("Order Direct from Your Table");
-    renderBottomNav("home");
-    seedDefaultMenuIfEmpty();
-
-    let allMenuItems = [];
-    let selectedCategory = "All";
-    let activeItem = null;
-    let activeQty = 1;
-    let checkoutMode = "cart"; // "cart" or "single"
-
-    // Pre-fill registered user info
-    function prefillIdentity() {
-      const user = getCurrentUser();
-      const savedTable = localStorage.getItem(TABLE_KEY) || "";
-      if (user) {
-        document.getElementById("cust-name").value = user.name;
-        document.getElementById("order-name").value = user.name;
-      }
-      if (savedTable) {
-        document.getElementById("cust-table").value = savedTable;
-        document.getElementById("order-table").value = savedTable;
-      }
-    }
-    prefillIdentity();
-    window.onUserRegistered = () => prefillIdentity();
-
-    // Real-time Menu Listener
-    db.ref("menu").on("value", snapshot => {
-      const data = snapshot.val() || {};
-      allMenuItems = Object.entries(data)
-        .map(([id, item]) => ({ id, ...item }))
-        .filter(item => item.available !== false);
-      renderMenu();
-    });
-
-    function renderMenu() {
-      const grid = document.getElementById("menu-grid");
-      const list = selectedCategory === "All"
-        ? allMenuItems
-        : allMenuItems.filter(i => (i.category || "Kabab") === selectedCategory);
-
-      if (!list.length) {
-        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="emoji">🍽️</div><p>Is category mein abhi koi item nahi hai.</p></div>`;
-        return;
-      }
-
-      grid.innerHTML = list.map(item => `
-        <article class="menu-card" onclick="openItemModal('${escapeHtml(item.id)}')">
-          <div class="menu-thumb">
-            ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" onerror="this.remove();">` : `<span>${escapeHtml(item.emoji || "🍢")}</span>`}
-            <span class="menu-cat-tag">${escapeHtml(item.category || "Special")}</span>
-          </div>
-          <div class="menu-body">
-            <div>
-              <div class="menu-title">${escapeHtml(item.name)}</div>
-              <div class="menu-desc">${escapeHtml(item.desc || "")}</div>
-            </div>
-            <div class="menu-footer">
-              <span class="price-tag">${formatPrice(item.price)}</span>
-              <span class="btn btn-primary btn-sm" style="padding:5px 10px;">Order</span>
-            </div>
-          </div>
-        </article>
-      `).join("");
-    }
-
-    document.getElementById("category-pills").addEventListener("click", e => {
-      const btn = e.target.closest(".pill");
-      if (!btn) return;
-      document.querySelectorAll("#category-pills .pill").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
-      selectedCategory = btn.dataset.cat;
-      renderMenu();
-    });
-
-    window.openItemModal = function(id) {
-      const item = allMenuItems.find(i => i.id === id);
-      if (!item) return;
-      activeItem = item;
-      activeQty = 1;
-      document.getElementById("modal-item-name").textContent = item.name;
-      document.getElementById("modal-item-desc").textContent = item.desc || "Garama garam fresh prepared item.";
-      document.getElementById("modal-item-price").textContent = formatPrice(item.price);
-      document.getElementById("qty-val").textContent = activeQty;
-      const imgBox = document.getElementById("modal-item-image");
-      imgBox.innerHTML = item.image
-        ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" style="width:100%;height:100%;object-fit:cover;">`
-        : `<span>${escapeHtml(item.emoji || "🍢")}</span>`;
-      document.getElementById("item-modal").classList.add("show");
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyC0ufsDkglGIXuU8Tj3wg4-yexoI6oxBm4",
+      authDomain: "sabi-3ea84.firebaseapp.com",
+      databaseURL: "https://sabi-3ea84-default-rtdb.firebaseio.com",
+      projectId: "sabi-3ea84",
+      storageBucket: "sabi-3ea84.firebasestorage.app",
+      messagingSenderId: "124632688151",
+      appId: "1:124632688151:web:b4804b0cc7f301d30d9e52",
+      measurementId: "G-837LHT24Y3"
     };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
 
-    document.getElementById("close-item-modal").addEventListener("click", () => {
-      document.getElementById("item-modal").classList.remove("show");
-    });
+    let selectedItem = null;
+    let currentUser = JSON.parse(localStorage.getItem('kw_user') || 'null');
 
-    document.getElementById("qty-minus").addEventListener("click", () => {
-      if (activeQty > 1) {
-        activeQty--;
-        document.getElementById("qty-val").textContent = activeQty;
-      }
-    });
-
-    document.getElementById("qty-plus").addEventListener("click", () => {
-      activeQty++;
-      document.getElementById("qty-val").textContent = activeQty;
-    });
-
-    document.getElementById("add-to-cart-btn").addEventListener("click", () => {
-      if (!activeItem) return;
-      const cart = getCart();
-      const idx = cart.findIndex(c => c.id === activeItem.id);
-      if (idx >= 0) {
-        cart[idx].qty += activeQty;
-      } else {
-        cart.push({ id: activeItem.id, name: activeItem.name, price: Number(activeItem.price), qty: activeQty });
-      }
-      saveCart(cart);
-      updateCartBar();
-      document.getElementById("item-modal").classList.remove("show");
-      showToast(activeItem.name + " cart mein add ho gaya!");
-    });
-
-    document.getElementById("order-now-btn").addEventListener("click", () => {
-      if (!activeItem) return;
-      checkoutMode = "single";
-      document.getElementById("item-modal").classList.remove("show");
-      openCheckoutModal([{ id: activeItem.id, name: activeItem.name, price: Number(activeItem.price), qty: activeQty }]);
-    });
-
-    function updateCartBar() {
-      const cart = getCart();
-      const bar = document.getElementById("cart-bar");
-      if (!cart.length) {
-        bar.classList.remove("show");
-        return;
-      }
-      const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
-      const totalPrice = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-      document.getElementById("cart-summary").textContent = totalQty + (totalQty === 1 ? " item" : " items");
-      document.getElementById("cart-total").textContent = formatPrice(totalPrice);
-      bar.classList.add("show");
-    }
-    updateCartBar();
-
-    document.getElementById("open-checkout-btn").addEventListener("click", () => {
-      checkoutMode = "cart";
-      openCheckoutModal(getCart());
-    });
-
-    let currentCheckoutItems = [];
-    function openCheckoutModal(items) {
-      currentCheckoutItems = items;
-      const list = document.getElementById("checkout-items-list");
-      let total = 0;
-      list.innerHTML = items.map(i => {
-        const sub = i.price * i.qty;
-        total += sub;
-        return `<li><span>${escapeHtml(i.name)} × ${i.qty}</span><strong>${formatPrice(sub)}</strong></li>`;
-      }).join("");
-      document.getElementById("checkout-total").textContent = formatPrice(total);
-      prefillIdentity();
-      document.getElementById("checkout-modal").classList.add("show");
+    function initUserUI() {
+        if (currentUser) {
+            document.getElementById('topRegBtn').innerText = "Hi, " + currentUser.name.split(' ')[0];
+            document.getElementById('custName').value = currentUser.name;
+            document.getElementById('mCustName').value = currentUser.name;
+        }
+        checkActiveOrder();
     }
 
-    document.getElementById("close-checkout-modal").addEventListener("click", () => {
-      document.getElementById("checkout-modal").classList.remove("show");
-    });
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
-    document.getElementById("checkout-form").addEventListener("submit", async e => {
-      e.preventDefault();
-      const userName = document.getElementById("order-name").value.trim();
-      const tableName = document.getElementById("order-table").value.trim();
-      const note = document.getElementById("order-note").value.trim();
-      if (!userName || !tableName) {
-        showToast("Apna Name aur Table Name lazmi likhein!");
-        return;
-      }
-
-      const total = currentCheckoutItems.reduce((sum, i) => sum + i.price * i.qty, 0);
-      const user = getCurrentUser();
-      const orderRef = db.ref("orders").push();
-      const orderData = {
-        orderId: orderRef.key,
-        userId: user ? user.userId : "guest",
-        userName,
-        tableName,
-        items: currentCheckoutItems,
-        note,
-        total,
-        type: "menu",
-        status: "pending",
-        billRequested: false,
-        timestamp: Date.now()
-      };
-
-      try {
-        await orderRef.set(orderData);
-        localStorage.setItem(TABLE_KEY, tableName);
-        addMyOrderId(orderRef.key);
-        if (user) {
-          const newPts = (user.points || 0) + 10;
-          user.points = newPts;
-          saveCurrentUser(user);
-          db.ref("users/" + user.userId + "/points").set(newPts).catch(() => {});
+    // Load Menu from Firebase Real-time
+    db.ref('menu').on('value', (snap) => {
+        const container = document.getElementById('menuContainer');
+        container.innerHTML = '';
+        if (!snap.exists()) {
+            container.innerHTML = '<p style="grid-column:1/3; text-align:center;">Abhi koi item add nahi hua. Admin panel se add karein.</p>';
+            return;
         }
-        if (checkoutMode === "cart") {
-          saveCart([]);
-          updateCartBar();
+        snap.forEach((child) => {
+            const item = child.val();
+            const card = document.createElement('div');
+            card.className = 'item-card';
+            card.innerHTML = `
+                <img src="${item.image || 'https://via.placeholder.com/200?text=Kabab'}" alt="${item.name}">
+                <div class="item-info">
+                    <strong>${item.name}</strong>
+                    <div class="item-price">Rs. ${item.price}</div>
+                </div>
+            `;
+            card.onclick = () => {
+                selectedItem = item;
+                document.getElementById('mImg').src = item.image || 'https://via.placeholder.com/200?text=Kabab';
+                document.getElementById('mTitle').innerText = item.name;
+                document.getElementById('mPrice').innerText = "Rs. " + item.price;
+                document.getElementById('mDesc').innerText = item.desc || 'Laziz aur garma garam!';
+                openModal('itemModal');
+            };
+            container.appendChild(card);
+        });
+    });
+
+    // Register User (One time)
+    function registerUser() {
+        const name = document.getElementById('rName').value.trim();
+        const phone = document.getElementById('rPhone').value.trim();
+        const email = document.getElementById('rEmail').value.trim();
+        const city = document.getElementById('rCity').value.trim();
+        if (!name || !phone) { alert("Name aur Phone lazmi hai!"); return; }
+
+        const userData = { id: 'U_' + Date.now(), name, phone, email, city, points: 50 };
+        db.ref('users/' + userData.id).set(userData).then(() => {
+            localStorage.setItem('kw_user', JSON.stringify(userData));
+            currentUser = userData;
+            initUserUI();
+            closeModal('regModal');
+            alert("Mubarak! Aap register ho gaye (50 Bonus Points mile).");
+        });
+    }
+
+    // Place Item Order
+    function placeItemOrder() {
+        const name = document.getElementById('mCustName').value.trim();
+        const table = document.getElementById('mTableName').value.trim();
+        const qty = parseInt(document.getElementById('mQty').value) || 1;
+        if (!name || !table) { alert("Apna Naam aur Table ka Naam lazmi dalein!"); return; }
+
+        const total = selectedItem.price * qty;
+        const orderObj = {
+            userId: currentUser ? currentUser.id : 'guest',
+            name, table,
+            items: `${qty}x ${selectedItem.name} (Rs. ${selectedItem.price})`,
+            total: total,
+            status: 'Pending',
+            timestamp: Date.now()
+        };
+        saveOrder(orderObj);
+        closeModal('itemModal');
+    }
+
+    // Place Custom Order
+    function placeCustomOrder() {
+        const name = document.getElementById('custName').value.trim();
+        const table = document.getElementById('custTable').value.trim();
+        const items = document.getElementById('custItems').value.trim();
+        const est = parseInt(document.getElementById('custEstimate').value) || 0;
+        if (!name || !table || !items) { alert("Naam, Table, aur Order details lazmi likhein!"); return; }
+
+        const orderObj = {
+            userId: currentUser ? currentUser.id : 'guest',
+            name, table,
+            items: "[Custom] " + items,
+            total: est,
+            status: 'Pending',
+            timestamp: Date.now()
+        };
+        saveOrder(orderObj);
+        document.getElementById('custItems').value = '';
+    }
+
+    function saveOrder(orderObj) {
+        const newRef = db.ref('orders').push();
+        orderObj.orderId = newRef.key;
+        newRef.set(orderObj).then(() => {
+            localStorage.setItem('kw_active_order', JSON.stringify(orderObj));
+            checkActiveOrder();
+            alert("Order Admin ke paas bhej diya gaya hai!");
+        });
+    }
+
+    function checkActiveOrder() {
+        const active = JSON.parse(localStorage.getItem('kw_active_order') || 'null');
+        if (active) {
+            document.getElementById('activeOrderBox').style.display = 'block';
+            document.getElementById('activeOrderText').innerHTML = 
+                `<b>Table:</b> ${active.table} | <b>Name:</b> ${active.name}<br><b>Order:</b> ${active.items}<br><b>Total:</b> Rs. ${active.total}`;
         }
-        document.getElementById("checkout-modal").classList.remove("show");
-        showToast("Order Admin ko bhej diya gaya!");
-        setTimeout(() => { window.location.href = "order.html"; }, 900);
-      } catch (err) {
-        showToast("Firebase error: check connection / rules");
-      }
-    });
+    }
 
-    // Custom Order Form
-    document.getElementById("custom-order-form").addEventListener("submit", async e => {
-      e.preventDefault();
-      const userName = document.getElementById("cust-name").value.trim();
-      const tableName = document.getElementById("cust-table").value.trim();
-      const customText = document.getElementById("cust-note").value.trim();
-      if (!userName || !tableName || !customText) {
-        showToast("Name, Table Name aur order details lazmi likhein!");
-        return;
-      }
-      const user = getCurrentUser();
-      const orderRef = db.ref("orders").push();
-      const orderData = {
-        orderId: orderRef.key,
-        userId: user ? user.userId : "guest",
-        userName,
-        tableName,
-        items: [{ name: "Custom Order: " + customText, qty: 1, price: 0 }],
-        note: customText,
-        total: 0,
-        type: "custom",
-        status: "pending",
-        billRequested: false,
-        timestamp: Date.now()
-      };
+    // Bill Mangwao
+    function requestBill() {
+        const active = JSON.parse(localStorage.getItem('kw_active_order') || 'null');
+        if (!active) return;
+        db.ref('billRequests').push({
+            name: active.name,
+            table: active.table,
+            total: active.total,
+            items: active.items,
+            status: 'Bill Requested',
+            timestamp: Date.now()
+        }).then(() => {
+            alert("Bill ki request Admin ko bhej di gayi hai! Thori der mein bill aa jayega.");
+        });
+    }
 
-      try {
-        await orderRef.set(orderData);
-        localStorage.setItem(TABLE_KEY, tableName);
-        addMyOrderId(orderRef.key);
-        document.getElementById("cust-note").value = "";
-        showToast("Custom order Admin ko mil gaya!");
-        setTimeout(() => { window.location.href = "order.html"; }, 900);
-      } catch (err) {
-        showToast("Order send nahi hua, Firebase rules check karein.");
-      }
-    });
-  </script>
+    function showProfile() {
+        if (!currentUser) { openModal('regModal'); return; }
+        alert(`Naam: ${currentUser.name}\nPhone: ${currentUser.phone}\nCity: ${currentUser.city}\nReward Points: ${currentUser.points || 0}`);
+    }
+
+    initUserUI();
+</script>
 </body>
 </html>
-```
